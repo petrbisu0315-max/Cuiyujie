@@ -1,8 +1,6 @@
-# Cuiyujie Personal Homepage
+# Mission Control Resume Template
 
-个人主页 / 在线简历项目，当前公开页面地址：
-
-https://petrbisu0315-max.github.io/Cuiyujie/
+这是一个可复制、可下载、可自行编辑的个人主页 / 在线简历模板。
 
 ## 使用方式
 
@@ -10,20 +8,23 @@ https://petrbisu0315-max.github.io/Cuiyujie/
 
 ## 两个访问版本
 
-- 公开版本：`https://petrbisu0315-max.github.io/Cuiyujie/`
-- 编辑版本：`https://petrbisu0315-max.github.io/Cuiyujie/?editor=1`
+- 公开浏览版本：`/`
+- 编辑版本：`/?editor=1`
 
-公开版本不会显示右下角编辑按钮；编辑版本用于自己后续调整内容。
+公开版本不会显示右下角编辑按钮；编辑版本用于自己调整内容。
 
-## 修改与发布
+## 如何改成自己的主页
 
-1. 本地修改 `index.html`，或打开编辑版本调整内容。
-2. 确认效果后提交到 GitHub。
-3. GitHub Pages 会自动更新公开版本。
+1. 打开 `index.html`。
+2. 访问 `?editor=1` 进入编辑模式。
+3. 替换示例姓名、教育背景、经历、技能和作品集信息。
+4. 确认无误后提交到自己的 GitHub 仓库。
 
-## 下载项目
+## 隐私提醒
 
-在 GitHub 仓库页面点击 `Code`，然后选择 `Download ZIP` 即可下载完整项目。
+如果你要放真实简历、真实作品集链接、联系方式或不可公开的项目细节，建议使用私有仓库保存真实版本。
+
+公开仓库建议只放脱敏模板或已经确认可以公开的信息。删除当前文件内容并不能完全删除 Git 历史里的旧内容；如果已经公开过敏感信息，应将原仓库改为私有，或重新创建一个没有历史记录的新公开仓库。
 
 ## 文件说明
 
