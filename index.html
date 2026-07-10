@@ -145,6 +145,13 @@ section{scroll-margin-top:64px}
   display:flex;align-items:center;justify-content:center;transition:opacity .25s;cursor:pointer;
   color:#fff;font-family:'JetBrains Mono',monospace;font-size:.7rem;letter-spacing:.1em;}
 .editing .pf-imgbox:hover .pf-upload-overlay{opacity:1}
+.pf-layout{display:grid;grid-template-columns:minmax(0,1.05fr) minmax(280px,.95fr);gap:18px;align-items:stretch}
+.pf-overview{padding:28px 30px;min-height:360px;display:flex;flex-direction:column;justify-content:space-between}
+.pf-side{display:grid;grid-template-rows:auto 1fr;gap:18px;min-height:360px}
+.pf-qr-card{padding:20px;display:flex;flex-direction:column;gap:14px}
+.pf-qr-card .pf-imgbox{aspect-ratio:1/1;border:1px solid rgba(255,255,255,.08)}
+.pf-qr-card .pf-img{aspect-ratio:1/1;object-fit:contain;background:#fff;border-bottom:none}
+.pf-detail{padding:24px 26px;display:flex;flex-direction:column;gap:14px}
 
 .save-toast{position:fixed;bottom:90px;right:24px;z-index:300;
   padding:8px 14px;background:rgba(255,255,255,.95);color:#000;
@@ -160,6 +167,8 @@ section{scroll-margin-top:64px}
 @media(max-width:900px){
   .hero-grid{grid-template-columns:1fr!important}
   .planet-wrap{display:none!important}
+  .pf-layout{grid-template-columns:1fr}
+  .pf-overview,.pf-side{min-height:auto}
 }
 @media(max-width:640px){.nav-links{display:none!important}}
 @media(max-width:520px){.explore-grid,.pf-grid{grid-template-columns:1fr!important}}
@@ -1253,44 +1262,49 @@ const PortfolioCard=({item,idx})=>{
   const addTag=()=>update(`portfolio.${idx}.tags`,[...(item.tags||[]),'新标签']);
   const rmTag=(i)=>update(`portfolio.${idx}.tags`,item.tags.filter((_,k)=>k!==i));
 
+  const imageBox=(
+    <div className="pf-imgbox" onClick={()=>editing&&fileRef.current?.click()}>
+      {item.image?(
+        <>
+          <img className="pf-img" src={item.image} alt=""/>
+          {editing&&(
+            <div className="pf-upload-overlay">
+              <div style={{display:'flex',flexDirection:'column',alignItems:'center',gap:6}}>
+                <span>↻ 替换二维码</span>
+                <button onClick={e=>{e.stopPropagation();removeImg();}} style={{background:'transparent',border:'1px solid rgba(255,255,255,.4)',color:'#fff',padding:'4px 10px',fontSize:'.6rem',fontFamily:"'JetBrains Mono',monospace",letterSpacing:'.1em',cursor:'pointer'}}>× 删除二维码</button>
+              </div>
+            </div>
+          )}
+        </>
+      ):(
+        <div className="pf-upload">
+          {editing?(
+            <>
+              <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round">
+                <rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="9" cy="9" r="2"/><path d="M21 15l-5-5L5 21"/>
+              </svg>
+              <span>{uploading?'处理中...':'点击上传二维码'}</span>
+              <span style={{fontSize:'.55rem',color:'rgba(255,255,255,.3)',letterSpacing:'.05em',textTransform:'none'}}>建议正方形二维码 / 最大 15MB</span>
+            </>
+          ):(
+            <span style={{color:'rgba(255,255,255,.25)'}}>（暂无二维码）</span>
+          )}
+        </div>
+      )}
+      <input ref={fileRef} type="file" accept="image/*" style={{display:'none'}} onChange={e=>handleFile(e.target.files?.[0])}/>
+    </div>
+  );
+
   return(
-    <div className="card" style={{position:'relative',display:'flex',flexDirection:'column'}}>
+    <div className="pf-layout" style={{position:'relative'}}>
       {editing&&<button className="rm-btn" style={{display:'flex'}} onClick={rm}>×</button>}
 
-      <div className="pf-imgbox" onClick={()=>editing&&fileRef.current?.click()}>
-        {item.image?(
-          <>
-            <img className="pf-img" src={item.image} alt=""/>
-            {editing&&(
-              <div className="pf-upload-overlay">
-                <div style={{display:'flex',flexDirection:'column',alignItems:'center',gap:6}}>
-                  <span>↻ 替换图片</span>
-                  <button onClick={e=>{e.stopPropagation();removeImg();}} style={{background:'transparent',border:'1px solid rgba(255,255,255,.4)',color:'#fff',padding:'4px 10px',fontSize:'.6rem',fontFamily:"'JetBrains Mono',monospace",letterSpacing:'.1em',cursor:'pointer'}}>× 删除图片</button>
-                </div>
-              </div>
-            )}
-          </>
-        ):(
-          <div className="pf-upload">
-            {editing?(
-              <>
-                <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round">
-                  <rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="9" cy="9" r="2"/><path d="M21 15l-5-5L5 21"/>
-                </svg>
-                <span>{uploading?'处理中...':'点击上传图片'}</span>
-                <span style={{fontSize:'.55rem',color:'rgba(255,255,255,.3)',letterSpacing:'.05em',textTransform:'none'}}>建议 16:10 / 最大 15MB</span>
-              </>
-            ):(
-              <span style={{color:'rgba(255,255,255,.25)'}}>（无图片）</span>
-            )}
-          </div>
-        )}
-        <input ref={fileRef} type="file" accept="image/*" style={{display:'none'}} onChange={e=>handleFile(e.target.files?.[0])}/>
-      </div>
-
-      <div style={{padding:'20px 24px',display:'flex',flexDirection:'column',gap:10,flex:1}}>
-        <E as="h3" path={`portfolio.${idx}.title`} style={{fontSize:'1.02rem',fontWeight:600,color:'#fafafa',letterSpacing:'-.005em'}}/>
-        <E as="p" path={`portfolio.${idx}.description`} multi style={{fontSize:'.82rem',color:'rgba(255,255,255,.6)',lineHeight:1.75,fontWeight:300,display:'block',flex:1}}/>
+      <div className="card pf-overview">
+        <div>
+          <span className="lbl">OVERVIEW</span>
+          <E as="h3" path={`portfolio.${idx}.title`} style={{fontSize:'1.25rem',fontWeight:600,color:'#fafafa',letterSpacing:'-.015em',display:'block',marginTop:14,marginBottom:18}}/>
+          <E as="p" path="portfolioIntro" multi style={{fontSize:'.9rem',color:'rgba(255,255,255,.68)',lineHeight:1.85,fontWeight:300,display:'block'}}/>
+        </div>
         <div style={{display:'flex',flexWrap:'wrap',gap:6,marginTop:'auto',alignItems:'center'}}>
           {(item.tags||[]).map((t,i)=>(
             <span key={i} className="tag-wrap" style={{position:'relative'}}>
@@ -1300,12 +1314,26 @@ const PortfolioCard=({item,idx})=>{
           ))}
           {editing&&<button className="add-btn" style={{marginTop:0,padding:'3px 9px',fontSize:'.6rem'}} onClick={addTag}>+</button>}
         </div>
-        {(item.link||editing)&&(
-          <div style={{marginTop:6}}>
-            <span className="lbl" style={{fontSize:'.5rem'}}>LINK</span>
-            <E path={`portfolio.${idx}.link`} placeholder="https://（可选）" style={{fontSize:'.72rem',color:'rgba(255,255,255,.5)',display:'block',marginTop:4,fontFamily:"'JetBrains Mono',monospace",letterSpacing:'.04em'}}/>
+      </div>
+
+      <div className="pf-side">
+        <div className="card pf-qr-card">
+          <span className="lbl">QR CODE</span>
+          {imageBox}
+        </div>
+
+        <div className="card pf-detail">
+          <div>
+            <span className="lbl">DETAILS</span>
+            <E as="p" path={`portfolio.${idx}.description`} multi style={{fontSize:'.84rem',color:'rgba(255,255,255,.64)',lineHeight:1.82,fontWeight:300,display:'block',marginTop:12}}/>
           </div>
-        )}
+          {(item.link||editing)&&(
+            <div style={{marginTop:'auto'}}>
+              <span className="lbl" style={{fontSize:'.5rem'}}>LINK</span>
+              <E path={`portfolio.${idx}.link`} placeholder="https://（可选）" style={{fontSize:'.7rem',color:'rgba(255,255,255,.5)',display:'block',marginTop:6,fontFamily:"'JetBrains Mono',monospace",letterSpacing:'.04em',lineHeight:1.7,wordBreak:'break-word'}}/>
+            </div>
+          )}
+        </div>
       </div>
     </div>
   );
@@ -1327,11 +1355,6 @@ const Portfolio=()=>{
     <section id="portfolio" style={{padding:'120px 0'}}>
       <div ref={ref} style={{maxWidth:1180,margin:'0 auto',padding:'0 32px'}}>
         <SectionHead code="05 / PORTFOLIO" zh="作品集" en="Portfolio"/>
-
-        <div className="card" style={{padding:'20px 28px',marginBottom:24,display:'flex',alignItems:'center',gap:14}}>
-          <span className="pulse-dot"/>
-          <E as="p" path="portfolioIntro" multi style={{fontSize:'.87rem',color:'rgba(255,255,255,.68)',lineHeight:1.75,fontWeight:300,display:'block',flex:1}}/>
-        </div>
 
         {items.length===0?(
           <div style={{textAlign:'center',padding:'60px 20px',border:'1px dashed rgba(255,255,255,.1)',borderRadius:4}}>
